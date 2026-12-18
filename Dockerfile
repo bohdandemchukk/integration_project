@@ -1,6 +1,7 @@
 # syntax=docker/dockerfile:1.7
 ARG VERSION=1.0.0
 
+# ================= Target: trainer =================
 FROM python:3.10-slim AS trainer
 WORKDIR /build
 RUN apt-get update && apt-get install -y --no-install-recommends libsndfile1 \
@@ -8,11 +9,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends libsndfile1 \
 COPY requirements-train.txt .
 RUN pip install --no-cache-dir -r requirements-train.txt
 COPY app/ ./app/
-ARG EPOCHS=10
-RUN --mount=type=cache,target=/build/data \
-    python -m app.train --classes yes no up down --epochs ${EPOCHS} --seed 42 \
-        --data-dir /build/data --out /build/artifacts
 
+ENTRYPOINT ["python", "-m", "app.train"]
+CMD ["--classes", "yes", "no", "up", "down", "--epochs", "10", \
+     "--seed", "42", "--data-dir", "/data", "--out", "/artifacts"]
+
+# ================= Target: runtime =================
 FROM python:3.10-slim AS runtime
 ARG VERSION
 WORKDIR /app
@@ -23,7 +25,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends libsndfile1 \
 COPY requirements-api.txt .
 RUN pip install --no-cache-dir -r requirements-api.txt
 COPY app/ ./app/
-COPY --from=trainer /build/artifacts ./artifacts
+
+COPY artifacts/ ./artifacts/
 
 ENV MODEL_PATH=/app/artifacts/model.pt \
     MODEL_VERSION=${VERSION} \

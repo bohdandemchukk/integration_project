@@ -1,3 +1,5 @@
 models/
 app/data/
 data/
+artifacts/
+metrics/

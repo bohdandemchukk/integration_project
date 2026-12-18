@@ -1,5 +1,4 @@
 data/
-artifacts/
 venv/
 .venv/
 .git/
@@ -11,4 +10,5 @@ __pycache__/
 *.pyc
 *.md
 report/
+metrics/
 Dockerfile*
